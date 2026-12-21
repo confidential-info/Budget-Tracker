@@ -1,0 +1,125 @@
+{
+  "id": "065a4f6b-0eba-4afe-9a24-2ab6cda03436",
+  "prevId": "3d08ba8c-1261-434b-82f4-19287f9505f0",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.budgets": {
+      "name": "budgets",
+      "schema": "",
+      "columns": {
+        "ID": {
+          "name": "ID",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "NAME": {
+          "name": "NAME",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "AMOUNT": {
+          "name": "AMOUNT",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ICON": {
+          "name": "ICON",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "MONTH": {
+          "name": "MONTH",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 1
+        },
+        "YEAR": {
+          "name": "YEAR",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 2026
+        },
+        "CREATED_BY": {
+          "name": "CREATED_BY",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.expenses": {
+      "name": "expenses",
+      "schema": "",
+      "columns": {
+        "ID": {
+          "name": "ID",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "NAME": {
+          "name": "NAME",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "AMOUNT": {
+          "name": "AMOUNT",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "BUDGET_ID": {
+          "name": "BUDGET_ID",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CREATED_AT": {
+          "name": "CREATED_AT",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "expenses_BUDGET_ID_budgets_ID_fk": {
+          "name": "expenses_BUDGET_ID_budgets_ID_fk",
+          "tableFrom": "expenses",
+          "tableTo": "budgets",
+          "columnsFrom": [
+            "BUDGET_ID"
+          ],
+          "columnsTo": [
+            "ID"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

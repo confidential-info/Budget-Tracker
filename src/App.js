@@ -5,16 +5,17 @@ import { RouterProvider, createBrowserRouter } from 'react-router-dom'
 // Import the layouts
 import RootLayout from './layouts/root-layout'
 import DashboardLayout from './layouts/dashboard-layout'
+import { ThemeProvider } from './context/ThemeContext';
 
 // Import the components
 import IndexPage from './routes'
 import SignInPage from './routes/sign-in'
 import SignUpPage from './routes/sign-up'
 import DashboardPage from './routes/dashboard'
-import Budgets from './routes/Budgets';
 import ExpensesScreen from './routes/ExpensesScreen';
 import ExpensesPage from './routes/ExpensesPage';
 import Upgrades from './routes/Upgrades';
+import BudgetsPage from './routes/Budgets';
 
 //Routes Definition
 const router = createBrowserRouter([
@@ -28,8 +29,8 @@ const router = createBrowserRouter([
         element: <DashboardLayout />,
         path: 'dashboard',
         children: [
-          { index: 'true', element: <DashboardPage /> },
-          { path: 'budgets', element: <Budgets />},
+          { index: true, element: <DashboardPage /> },
+          { path: 'budgets', element: <BudgetsPage />},
           { path:'expenses', element: <ExpensesPage />},
           { path: 'expenses/:id', element: <ExpensesScreen />},
           { path: 'upgrade', element: <Upgrades />}
@@ -41,9 +42,11 @@ const router = createBrowserRouter([
 
 function App() {
   return (
-    <div className="App">
-      <RouterProvider router={router} />
-    </div>
+    <ThemeProvider>
+      <div className="App">
+        <RouterProvider router={router} />
+      </div>
+    </ThemeProvider>
   );
 }
 

@@ -1,0 +1,2 @@
+ALTER TABLE "budgets" ALTER COLUMN "MONTH" SET DEFAULT 1;--> statement-breakpoint
+ALTER TABLE "budgets" ALTER COLUMN "YEAR" SET DEFAULT 2026;

@@ -6,7 +6,9 @@ export const Budgets = pgTable("budgets",{
     name: varchar("NAME").notNull(),
     amount: numeric("AMOUNT").notNull(),
     icon: varchar("ICON"),
-    createdBy: varchar("CREATED_BY").notNull()
+    createdBy: varchar("CREATED_BY").notNull(),
+    month: integer("MONTH").notNull(),
+    year: integer("YEAR").notNull()
 })
 
 export const Expenses = pgTable("expenses", {

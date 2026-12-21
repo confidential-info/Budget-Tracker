@@ -6,8 +6,7 @@ import Layout from '../routes/Layout';
 export default function DashboardLayout() {
   const { userId, isLoaded } = useAuth()
   const navigate = useNavigate()
-
-  console.log('test', userId)
+  const [isCollapsed, setIsCollapsed] = React.useState(false)
 
   React.useEffect(() => {
     if (isLoaded && !userId) {
@@ -18,7 +17,10 @@ export default function DashboardLayout() {
   if (!isLoaded) return 'Loading...'
 
   return(
-    <Layout>
+    <Layout
+      isCollapsed={isCollapsed}
+      onToggleSideNav={() => setIsCollapsed((prev) => !prev)}
+    >
       <Outlet />
     </Layout>
     )

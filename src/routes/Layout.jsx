@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom';
 import { db } from '../utils/dbConfig';
 import { Budgets } from '../utils/schema';
 
-function Layout({children}) {
+function Layout({ children, isCollapsed = false, onToggleSideNav }) {
   const {user} = useUser();
   const navigate = useNavigate();
 
@@ -29,11 +29,19 @@ function Layout({children}) {
     }
   }
   return (
-    <div>
-        <div className='fixed md:w-64 hidden md:block '>
-            <SideNav />
+    <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        <div
+          className={`fixed md:block hidden transition-all duration-300 ${
+            isCollapsed ? "md:w-20" : "md:w-64"
+          }`}
+        >
+            <SideNav isCollapsed={isCollapsed} onToggle={onToggleSideNav} />
         </div>
-        <div className='md:ml-64'>
+        <div
+          className={`transition-all duration-300 ${
+            isCollapsed ? "md:ml-20" : "md:ml-64"
+          }`}
+        >
           <DashboardHeader />
           {children}
         </div>

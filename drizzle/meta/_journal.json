@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797247767365,
+      "tag": "0000_workable_angel",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797247993116,
+      "tag": "0001_smart_true_believers",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797248138596,
+      "tag": "0002_wealthy_apocalypse",
+      "breakpoints": true
+    }
+  ]
+}
