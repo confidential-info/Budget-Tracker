@@ -1,4 +1,3 @@
-import React from 'react';
 import { Bar, BarChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 
 const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -13,7 +12,7 @@ function MonthlyBarChart({ expenseList, budgetList }) {
     const parts = expense.createdAt.split('/');
     if (parts.length !== 3) return;
     
-    const [day, month, year] = parts;
+    const [_day, month, year] = parts;
     const monthIndex = parseInt(month, 10) - 1;
     const monthKey = `${year}-${month.padStart(2, '0')}`;
     const displayMonth = `${monthNames[monthIndex]} ${year}`;

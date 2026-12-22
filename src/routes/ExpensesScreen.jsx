@@ -42,14 +42,14 @@ function ExpensesScreen() {
   const { user } = useUser();
 
   //State for setting Budget-Info and Display budget list
-  const [budgetInfo, setBudgetInfo] = useState(null);
+  const [budgetInfo, setBudgetInfo] = useState([]);
   const [expensesList, setExpensesList] = useState([]);
 
   const route = useNavigate();
 
   useEffect(() => {
     user && getBudgetInfo();
-  }, [user, id]);
+  }, [user]);
 
   //Function to fetch data from the database
   const getBudgetInfo = async () => {
@@ -62,9 +62,8 @@ function ExpensesScreen() {
       .from(Budgets)
       .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
       .where(eq(Budgets.id, id))
-      .groupBy(Budgets.id)
-      .limit(1);
-    setBudgetInfo(result[0] ?? null);
+      .groupBy(Budgets.id);
+    setBudgetInfo(result[0]);
     getBudgetList();
   };
 
@@ -120,7 +119,7 @@ function ExpensesScreen() {
             refreshData={() => getBudgetInfo()}
           />
           <TrashIcon
-            className="size-6 text-red-600 dark:text-red-400 cursor-pointer"
+            className="size-6 text-red-600 cursor-pointer"
             onClick={() => handleDeleteExpense(expense)}
           />
         </div>
@@ -149,17 +148,17 @@ function ExpensesScreen() {
             className="relative z-50"
           >
             <div className="fixed inset-0 flex w-screen items-center justify-center p-4  bg-black bg-opacity-85">
-              <DialogPanel className="max-w-lg space-y-4 border bg-white p-7 rounded-lg dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100">
+              <DialogPanel className="max-w-lg space-y-4 border bg-white p-7 rounded-lg">
                 <DialogTitle className="font-bold">
                   Are you absolutely sure ?
                 </DialogTitle>
-                <Description className="text-gray-500 dark:text-slate-400">
+                <Description className="text-gray-500">
                   This action cannot be undone. This will permanently delete
                   your current budget along with expenses.
                 </Description>
                 <div className="flex gap-4 justify-end">
                   <button
-                    className="inline-block text-sm font-medium text-black border border-slate-500 px-4 py-2 rounded dark:text-slate-200 dark:hover:bg-slate-700"
+                    className="inline-block text-sm font-medium text-black border border-slate-500 px-4 py-2 rounded"
                     onClick={() => setIsOpen(false)}
                   >
                     Cancel
@@ -180,7 +179,7 @@ function ExpensesScreen() {
         {budgetInfo ? (
           <BudgetItem budget={budgetInfo} />
         ) : (
-          <div className="bg-slate-200 dark:bg-slate-800 rounded-lg w-full h-[145px] animate-pulse"></div>
+          <div className="bg-slate-200 rounded-lg w-full h-[145px] animate-pulse"></div>
         )}
         <AddExpense
           budgetId={id}
@@ -189,7 +188,6 @@ function ExpensesScreen() {
         />
       </div>
       <div className="mt-4">
-        <h2 className="font-bold">Latest Expenses</h2>
         <DataTable
           columns={expenseColumns}
           data={expensesList}
