@@ -12,9 +12,9 @@ export default function DashboardLayout() {
     if (isLoaded && !userId) {
       navigate('/sign-in')
     }
-  }, [isLoaded])
+  }, [isLoaded, userId, navigate])
 
-  if (!isLoaded) return 'Loading...'
+  if (!isLoaded || !userId) return 'Loading...'
 
   return(
     <Layout

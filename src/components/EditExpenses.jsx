@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
-import { db } from "../utils/dbConfig";
-import { Expenses } from "../utils/schema";
-import { eq } from "drizzle-orm";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import FormDialog from "./ui/FormDialog";
-// import FormDialog from "../ui/FormDialog";
+import { useApi } from "../hooks/useApi";
+import { getApiErrorMessage } from "../utils/api";
 
 export default function EditExpense({ expenseInfo, refreshData }) {
+  const request = useApi();
   const [isOpen, setIsOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [data, setData] = useState({
     name: "",
@@ -19,28 +19,41 @@ export default function EditExpense({ expenseInfo, refreshData }) {
     if (expenseInfo) {
       setData({
         name: expenseInfo.name || "",
-        amount: expenseInfo.amount || "",
+        amount: expenseInfo.amount ?? "",
       });
     }
   }, [expenseInfo]);
 
   const handleUpdateExpense = async () => {
+    if (isSubmitting) return;
+
+    const name = data.name.trim();
     const amountValue = Number(data.amount);
 
-    if (!amountValue || isNaN(amountValue) || amountValue < 0) {
+    if (!name) {
+      toast.info("Please enter an expense name");
+      return;
+    }
+    if (!Number.isFinite(amountValue) || amountValue <= 0) {
       toast.info("Please enter a valid amount value");
       return;
     }
 
-    const result = await db
-      .update(Expenses)
-      .set({ name: data.name, amount: amountValue })
-      .where(eq(Expenses.id, expenseInfo.id))
-      .returning();
-    if (result) {
-      refreshData();
+    setIsSubmitting(true);
+
+    try {
+      await request(`/api/v1/expenses/${expenseInfo.id}`, {
+        method: "PATCH",
+        body: { name, amount: amountValue },
+      });
+
       toast.success("Expense updated successfully");
       setIsOpen(false);
+      await refreshData?.();
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -59,25 +72,26 @@ export default function EditExpense({ expenseInfo, refreshData }) {
       type: "number",
       placeholder: "Eg. 400",
       value: data.amount,
-      onChange: (value) =>
-        setData((prev) => ({ ...prev, amount: Number(value) })),
+      onChange: (value) => setData((prev) => ({ ...prev, amount: value })),
     },
   ];
 
   return (
     <div>
       <button onClick={() => setIsOpen(true)} className="w-full">
-        <PencilSquareIcon className="size-6 cursor-pointer text-gray-700 dark:text-slate-300" />
+        <PencilSquareIcon className="size-6 cursor-pointer text-content-secondary" />
       </button>
       <FormDialog
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         title="Update Expense"
         fields={fields}
-        submitText="Update"
+        submitText={isSubmitting ? "Updating..." : "Update"}
         cancelText="Close"
         onSubmit={handleUpdateExpense}
-        submitDisabled={!data.name || data.amount === ""}
+        submitDisabled={
+          !data.name || data.amount === "" || isSubmitting
+        }
       />
     </div>
   );

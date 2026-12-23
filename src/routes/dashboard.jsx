@@ -1,5 +1,5 @@
 //React Import
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 //Authorization Import i.e. Clerk
 import { useUser } from "@clerk/clerk-react";
@@ -8,63 +8,79 @@ import { useUser } from "@clerk/clerk-react";
 import CardInfo from "../components/CardInfo";
 import BudgetItem from "../components/budget/BudgetItem";
 import PieChartDashboard from "../components/BarChartDashboard";
-
-//Database Import i.e. PostgreSQL
-import { db } from "../utils/dbConfig";
-import { Budgets, Expenses } from "../utils/schema";
-import { desc, eq } from "drizzle-orm";
 import MonthlyBarChart from "../components/MonthlyBarChart";
-import { useBudgets } from "../hooks/useBudgets";
 
+//API Import
+import { useApi } from "../hooks/useApi";
+import { getApiErrorMessage } from "../utils/api";
 
 function DashboardPage() {
   //Used for Fetching User Details from Clerk
   const { user } = useUser();
+  const request = useApi();
+  const userId = user?.id;
 
-  //Maintaing States and Data of User
-  const [expenseList, setExpenseList] = useState([]);
-
-  // Use the shared hook for budgets (current month/year)
   const currentDate = new Date();
   const currentMonth = currentDate.getMonth() + 1;
   const currentYear = currentDate.getFullYear();
-  const { budgets, loading, error, refetch } = useBudgets(currentMonth, currentYear);
 
-  //Fetching Expenses of Particular User
-  const getAllExpenses = async () => {
-    const result = await db
-      .select({
-        id: Expenses.id,
-        name: Expenses.name,
-        amount: Expenses.amount,
-        createdAt: Expenses.createdAt,
-        budgetId: Expenses.budgetId,
-      })
-      .from(Budgets)
-      .rightJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-      .where(eq(Budgets.createdBy, user.primaryEmailAddress.emailAddress))
-      .orderBy(desc(Expenses.id));
+  const [dashboard, setDashboard] = useState(null);
+  const [budgets, setBudgets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-    console.log(result);
-    setExpenseList(result);
-  };
+  const fetchDashboard = useCallback(async () => {
+    if (!userId) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const [dashboardData, budgetList] = await Promise.all([
+        request(
+          `/api/v1/dashboard?month=${currentMonth}&year=${currentYear}`,
+        ),
+        request(
+          `/api/v1/budgets?month=${currentMonth}&year=${currentYear}&limit=3`,
+        ),
+      ]);
+
+      setDashboard(dashboardData);
+      setBudgets(budgetList ?? []);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [request, userId, currentMonth, currentYear]);
 
   useEffect(() => {
-    user && getAllExpenses();
-  }, [user]);
+    fetchDashboard();
+  }, [fetchDashboard]);
 
   return (
     <div className="p-8 text-left">
-      <h2 className="font-bold text-3xl">Hi, {user.fullName} 👋</h2>
-      <p className="text-gray-500 dark:text-slate-400">
+      <h2 className="font-bold text-3xl">Hi, {user?.fullName} 👋</h2>
+      <p className="text-content-muted">
         Here is your expense history, Start Managing
       </p>
-      <CardInfo budgetList={budgets} expenseList={expenseList} />
+
+      {error && (
+        <div className="bg-alert-danger-bg border border-alert-danger-border text-alert-danger-text px-4 py-3 rounded mt-4">
+          Error loading dashboard: {getApiErrorMessage(error)}
+        </div>
+      )}
+
+      <CardInfo summary={dashboard?.summary} loading={loading && !dashboard} />
 
       {/* Bar charts */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
-        <PieChartDashboard budgetList={budgets} expenseList={expenseList} />
-        <MonthlyBarChart expenseList={expenseList} budgetList={budgets} />
+        <PieChartDashboard
+          categoryBreakdown={dashboard?.categoryBreakdown ?? []}
+        />
+        <MonthlyBarChart
+          monthlyTrends={dashboard?.monthlyTrends ?? []}
+        />
       </div>
 
       <div className="mt-6">
@@ -74,6 +90,11 @@ function DashboardPage() {
             <BudgetItem budget={budget} key={budget.id} />
           ))}
         </div>
+        {!loading && budgets.length === 0 && (
+          <p className="text-content-muted mt-3">
+            No budgets for this month yet.
+          </p>
+        )}
       </div>
     </div>
   );

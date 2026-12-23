@@ -10,27 +10,27 @@ import { Link } from 'react-router-dom';
 
 function Hero() {
   return (
-    <section className="bg-gray-50 dark:bg-slate-900 flex lg:flex-row items-center md:flex-col sm:flex-col">
+    <section className="bg-surface-secondary flex lg:flex-row items-center md:flex-col sm:flex-col">
         <div className="mx-5 max-w-screen-xl px-4 py-32 lg:flex">
             <div className="mx-auto max-w-xl lg:text-left md:text-center sm:text-center">
             <h1 className="text-3xl font-extrabold sm:text-5xl">
             Each Rupee Counts
-                <strong className="font-extrabold text-indigo-600 dark:text-indigo-400 sm:block"> Save Money </strong>
+                <strong className="font-extrabold text-content-accent sm:block"> Save Money </strong>
             </h1>
-            <p className="mt-4 sm:text-xl/relaxed text-gray-600 dark:text-slate-300">
+            <p className="mt-4 sm:text-xl/relaxed text-content-secondary">
             Empower your financial journey with clarity and control—track, manage, and achieve your goals with ease.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-4">
                 <SignedOut>
-                  <Link to="sign-in/" className="block w-full rounded bg-indigo-600 px-12 py-3 text-sm font-medium text-white shadow hover:bg-indigo-700 focus:outline-none focus:ring active:bg-red-500 sm:w-auto">Get Started</Link>
+                  <Link to="/sign-in" className="block w-full rounded bg-button-default px-12 py-3 text-sm font-medium text-button-default-text shadow hover:bg-button-default-hover focus:outline-none focus:ring-2 focus:ring-focus active:bg-button-default-hover sm:w-auto">Get Started</Link>
                 </SignedOut>
                 <SignedIn>
-                  <Link to="/dashboard" className="block w-full rounded bg-indigo-600 px-12 py-3 text-sm font-medium text-white shadow hover:bg-indigo-700 focus:outline-none focus:ring active:bg-red-500 sm:w-auto" >Dashboard</Link>
+                  <Link to="/dashboard" className="block w-full rounded bg-button-default px-12 py-3 text-sm font-medium text-button-default-text shadow hover:bg-button-default-hover focus:outline-none focus:ring-2 focus:ring-focus active:bg-button-default-hover sm:w-auto" >Dashboard</Link>
                 </SignedIn>
             </div>
             </div>
         </div>
-        <img className="m-5 rounded-xl border-2 dark:border-slate-700" src={dashboard} alt="Dashboard" />
+        <img className="m-5 rounded-xl border-2 border-line-primary" src={dashboard} alt="Dashboard" />
     </section>
   )
 }

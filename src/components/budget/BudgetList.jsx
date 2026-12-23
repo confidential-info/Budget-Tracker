@@ -10,8 +10,8 @@ function BudgetList({ budgets = [], onRefresh, emptyMessage = "No budgets found.
           ))}
         </div>
       ) : (
-        <div className="text-center py-12 bg-slate-50 rounded-lg border-2 border-dashed dark:bg-slate-800 dark:border-slate-700">
-          <p className="text-gray-500 dark:text-slate-400 text-lg">{emptyMessage}</p>
+        <div className="text-center py-12 bg-surface-secondary rounded-lg border-2 border-dashed border-line-primary">
+          <p className="text-content-muted text-lg">{emptyMessage}</p>
         </div>
       )}
     </div>

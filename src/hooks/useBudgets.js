@@ -1,50 +1,43 @@
 import { useState, useEffect, useCallback } from "react";
-import { useUser } from "@clerk/clerk-react";
-import { db } from "../utils/dbConfig";
-import { Budgets, Expenses } from "../utils/schema";
-import { desc, eq, getTableColumns, sql, and, ilike } from "drizzle-orm";
+import { useApi } from "./useApi";
 
 export function useBudgets(month, year, searchQuery = "") {
-  const { user } = useUser();
+  const request = useApi();
   const [budgets, setBudgets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
+
+  // Debounce the search text so typing doesn't fire a request per keystroke.
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const fetchBudgets = useCallback(async () => {
-    if (!user) return;
-
     setError(null);
     setLoading(true);
+
     try {
-      const whereConditions = [eq(Budgets.createdBy, user.primaryEmailAddress?.emailAddress)];
+      const params = new URLSearchParams();
 
-      if (searchQuery.trim()) {
-        const escaped = searchQuery.trim().replace(/[\\%_]/g, "\\$&");
-        whereConditions.push(ilike(Budgets.name, `%${escaped}%`));
-      }
-      
-      if (month) whereConditions.push(eq(Budgets.month, month));
-      if (year) whereConditions.push(eq(Budgets.year, year));
+      if (month) params.set("month", month);
+      if (year) params.set("year", year);
 
-      const result = await db
-        .select({
-          ...getTableColumns(Budgets),
-          totalSpent: sql`COALESCE(sum(${Expenses.amount}), 0)`.mapWith(Number),
-          totalItem: sql`count(${Expenses.id})`.mapWith(Number),
-        })
-        .from(Budgets)
-        .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-        .where(and(...whereConditions))
-        .groupBy(Budgets.id)
-        .orderBy(desc(Budgets.id));
+      const search = debouncedSearch.trim();
+      if (search) params.set("search", search);
 
-      setBudgets(result);
+      const query = params.toString();
+      const data = await request(
+        `/api/v1/budgets${query ? `?${query}` : ""}`,
+      );
+      setBudgets(data ?? []);
     } catch (err) {
       setError(err);
     } finally {
       setLoading(false);
     }
-  }, [user, month, year, searchQuery]);
+  }, [request, month, year, debouncedSearch]);
 
   useEffect(() => {
     fetchBudgets();

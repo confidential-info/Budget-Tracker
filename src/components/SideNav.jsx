@@ -20,7 +20,7 @@ function SideNav({ isCollapsed = false, onToggle }) {
 
   return (
     <div
-      className={`h-screen border-r border-gray-200 bg-white text-gray-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 shadow-sm flex flex-col transition-all duration-300 ${
+      className={`h-screen border-r border-line-primary bg-surface-nav text-content-primary shadow-sm flex flex-col transition-all duration-300 ${
         isCollapsed ? "p-2" : "p-5"
       }`}
     >
@@ -34,7 +34,7 @@ function SideNav({ isCollapsed = false, onToggle }) {
           onClick={onToggle}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="p-2 rounded-md text-gray-500 hover:bg-blue-100 hover:text-indigo-700 cursor-pointer dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-indigo-300"
+          className="p-2 rounded-md text-content-secondary hover:bg-surface-accent hover:text-content-accent-strong cursor-pointer"
         >
           {isCollapsed ? (
             <ChevronDoubleRightIcon className="size-5" />
@@ -51,11 +51,11 @@ function SideNav({ isCollapsed = false, onToggle }) {
             title={isCollapsed ? menu.name : undefined}
           >
             <div
-              className={`flex items-center text-gray-500 dark:text-slate-300 font-medium cursor-pointer rounded-md hover:bg-blue-100 hover:text-indigo-700 dark:hover:bg-slate-700 dark:hover:text-indigo-300 ${
+              className={`flex items-center text-content-secondary font-medium cursor-pointer rounded-md hover:bg-surface-accent hover:text-content-accent-strong ${
                 isCollapsed ? "justify-center px-2 py-4" : "gap-2 p-5"
               } ${
                 pathName === menu.path
-                  ? "text-indigo-700 bg-blue-100 dark:text-indigo-300 dark:bg-slate-700"
+                  ? "text-content-accent-strong bg-surface-accent"
                   : ""
               }`}
             >

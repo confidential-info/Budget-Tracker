@@ -4,20 +4,21 @@ import { useEffect, useState } from "react";
 //Edit Icon Import i.e. HeroIcon
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 
-//Database Import i.e. PostgreSQL
-import { db } from "../utils/dbConfig";
-import { Budgets } from "../utils/schema";
-import { eq } from "drizzle-orm";
+//API Import
+import { useApi } from "../hooks/useApi";
+import { getApiErrorMessage } from "../utils/api";
 
 //Pop-Up Import
 import { toast } from "react-toastify";
 import FormDialog from "./ui/FormDialog";
 
 function EditBudget({ budgetInfo, refreshData }) {
-  let [isOpen, setIsOpen] = useState(false);
+  const request = useApi();
+  const [isOpen, setIsOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [data, setData] = useState({
-    icon: "",
+    icon: "😊",
     name: "",
     amount: "",
   });
@@ -27,33 +28,45 @@ function EditBudget({ budgetInfo, refreshData }) {
       setData({
         icon: budgetInfo.icon || "😊",
         name: budgetInfo.name || "",
-        amount: budgetInfo.amount || "",
+        amount: budgetInfo.amount ?? "",
       });
     }
   }, [budgetInfo]);
 
-  const resetData = () => {
-    setData({
-      icon: "",
-      name: "",
-      amount: "",
-    });
-  };
-
   const handleUpdateBudget = async () => {
-    const result = await db
-      .update(Budgets)
-      .set({
-        name: data.name,
-        amount: data.amount,
-        icon: data.icon,
-      })
-      .where(eq(Budgets.id, budgetInfo.id))
-      .returning();
+    if (isSubmitting) return;
 
-    if (result) {
-      refreshData();
+    const name = data.name.trim();
+    const amountValue = Number(data.amount);
+
+    if (!name) {
+      toast.info("Please enter a budget name");
+      return;
+    }
+    if (!Number.isFinite(amountValue) || amountValue <= 0) {
+      toast.info("Please enter a valid budget amount");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      await request(`/api/v1/budgets/${budgetInfo.id}`, {
+        method: "PATCH",
+        body: {
+          icon: data.icon,
+          name,
+          amount: amountValue,
+        },
+      });
+
+      setIsOpen(false);
       toast.success("Budget Updated !!");
+      await refreshData?.();
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -75,31 +88,27 @@ function EditBudget({ budgetInfo, refreshData }) {
     {
       id: "amount",
       label: "Budget Amount",
-      type: "amount",
+      type: "number",
       value: data.amount,
-      onChange: (value) =>
-        setData((prev) => ({ ...prev, amount: Number(value) })),
+      onChange: (value) => setData((prev) => ({ ...prev, amount: value })),
     },
   ];
 
   return (
     <div>
       <button onClick={() => setIsOpen(true)} className="w-full">
-        <div className="flex gap-2 rounded border border-indigo-600 bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-transparent hover:text-indigo-600 focus:outline-none focus:ring active:text-indigo-500">
+        <div className="flex gap-2 rounded border border-button-default-border bg-button-default px-5 py-2 text-sm font-medium text-button-default-text hover:bg-transparent hover:text-content-accent focus:outline-none focus:ring-2 focus:ring-focus active:bg-button-default-hover">
           <PencilSquareIcon className="size-6" /> Edit
         </div>
       </button>
       <FormDialog
         isOpen={isOpen}
-        onClose={() => {
-          resetData();
-          setIsOpen(false);
-        }}
+        onClose={() => setIsOpen(false)}
         title="Update Budget"
         fields={fields}
-        submitText="Update Budget"
+        submitText={isSubmitting ? "Updating..." : "Update Budget"}
         onSubmit={handleUpdateBudget}
-        submitDisabled={!data.name || !data.amount}
+        submitDisabled={!data.name || !data.amount || isSubmitting}
       />
     </div>
   );

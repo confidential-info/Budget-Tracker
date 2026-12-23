@@ -3,16 +3,16 @@ import { SignIn } from "@clerk/clerk-react";
 
 export default function SignInPage() {
   return (
-    <section className="bg-white dark:bg-slate-950">
+    <section className="bg-surface-primary">
       <div className="lg:grid lg:min-h-screen lg:grid-cols-12">
-        <section className="relative flex h-32 items-end bg-gray-900 lg:col-span-5 lg:h-full xl:col-span-6">
+        <section className="relative flex h-32 items-end bg-surface-image-backdrop lg:col-span-5 lg:h-full xl:col-span-6">
           <img
             alt=""
             src="https://plus.unsplash.com/premium_photo-1661677860371-3343b3d73a4f?q=80&w=2071&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
             className="absolute inset-0 h-full w-full object-cover opacity-80"
           />
           <div className="hidden lg:relative lg:block lg:p-12">
-            <a className="block text-white" href="#">
+            <a className="block text-content-inverse" href="#">
               <span className="sr-only">Home</span>
               <svg
                 className="h-8 sm:h-10"
@@ -26,10 +26,10 @@ export default function SignInPage() {
                 />
               </svg>
             </a>
-            <h2 className="mt-6 text-2xl font-bold text-white sm:text-3xl md:text-4xl">
+            <h2 className="mt-6 text-2xl font-bold text-content-inverse sm:text-3xl md:text-4xl">
               Welcome to Budget Tracker
             </h2>
-            <p className="mt-4 leading-relaxed text-white/90">
+            <p className="mt-4 leading-relaxed text-content-inverse opacity-90">
               Lorem, ipsum dolor sit amet consectetur adipisicing elit. Eligendi
               nam dolorum aliquam, quibusdam aperiam voluptatum.
             </p>
@@ -40,7 +40,7 @@ export default function SignInPage() {
           <div className="max-w-xl lg:max-w-3xl">
             <div className="relative -mt-16 block lg:hidden">
               <a
-                className="inline-flex size-16 items-center justify-center rounded-full bg-white text-blue-600 sm:size-20"
+                className="inline-flex size-16 items-center justify-center rounded-full bg-surface-card text-content-accent sm:size-20"
                 href="#"
               >
                 <span className="sr-only">Home</span>
@@ -57,7 +57,12 @@ export default function SignInPage() {
                 </svg>
               </a>
             </div>
-            <SignIn path="/sign-in" />
+            <SignIn
+              path="/sign-in"
+              routing="path"
+              signUpUrl="/sign-up"
+              fallbackRedirectUrl="/dashboard"
+            />
           </div>
         </main>
       </div>

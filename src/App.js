@@ -23,8 +23,8 @@ const router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       { path: '/', element: <IndexPage /> },
-      { path: '/sign-in/', element: <SignInPage /> },
-      { path: '/sign-up/', element: <SignUpPage /> },
+      { path: '/sign-in/*', element: <SignInPage /> },
+      { path: '/sign-up/*', element: <SignUpPage /> },
       {
         element: <DashboardLayout />,
         path: 'dashboard',
@@ -35,6 +35,14 @@ const router = createBrowserRouter([
           { path: 'expenses/:id', element: <ExpensesScreen />},
           { path: 'upgrade', element: <Upgrades />}
         ],
+      },
+      {
+        path: '*',
+        element: (
+          <div className="p-10 text-center text-content-primary">
+            Page not found.
+          </div>
+        ),
       },
     ],
   },

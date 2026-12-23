@@ -1,16 +1,15 @@
 //React Import
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 //React Router DOM Imports
 import { useNavigate, useParams } from "react-router-dom";
 
-//Database Imports i.e. PostgreSQL
-import { db } from "../utils/dbConfig";
-import { Budgets, Expenses } from "../utils/schema";
-import { desc, eq, getTableColumns, sql } from "drizzle-orm";
-
 // Authorization Import i.e. Clerk
 import { useUser } from "@clerk/clerk-react";
+
+//API Import
+import { useApi } from "../hooks/useApi";
+import { getApiErrorMessage } from "../utils/api";
 
 //Component Imports
 import BudgetItem from "../components/budget/BudgetItem";
@@ -32,76 +31,68 @@ import {
 import { toast } from "react-toastify";
 
 function ExpensesScreen() {
-  //State for Create Budget Dialog
-  let [isOpen, setIsOpen] = useState(false);
+  //State for Delete Budget Dialog
+  const [isOpen, setIsOpen] = useState(false);
 
-  // To get ID to current path i.e. Dynamic Route UD
+  // Dynamic Route ID
   const { id } = useParams();
+  const route = useNavigate();
+  const request = useApi();
 
-  //For Clerk Email-ID
   const { user } = useUser();
+  const userId = user?.id;
 
   //State for setting Budget-Info and Display budget list
-  const [budgetInfo, setBudgetInfo] = useState([]);
+  const [budgetInfo, setBudgetInfo] = useState(null);
   const [expensesList, setExpensesList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const route = useNavigate();
+  const getBudgetInfo = useCallback(async () => {
+    if (!userId) return;
+
+    try {
+      setError(null);
+      const [budget, expenseResult] = await Promise.all([
+        request(`/api/v1/budgets/${id}`),
+        request(
+          `/api/v1/expenses?budgetId=${id}&limit=100&sortBy=id&sortOrder=desc`,
+        ),
+      ]);
+
+      setBudgetInfo(budget);
+      setExpensesList(expenseResult?.items ?? []);
+    } catch (err) {
+      setError(err);
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [request, id, userId]);
 
   useEffect(() => {
-    user && getBudgetInfo();
-  }, [user]);
-
-  //Function to fetch data from the database
-  const getBudgetInfo = async () => {
-    const result = await db
-      .select({
-        ...getTableColumns(Budgets),
-        totalSpent: sql`sum(${Expenses.amount})`.mapWith(Number),
-        totalItem: sql`count(${Expenses.id})`.mapWith(Number),
-      })
-      .from(Budgets)
-      .leftJoin(Expenses, eq(Budgets.id, Expenses.budgetId))
-      .where(eq(Budgets.id, id))
-      .groupBy(Budgets.id);
-    setBudgetInfo(result[0]);
-    getBudgetList();
-  };
-
-  // Function to fetch Lastest Expenses
-  const getBudgetList = async () => {
-    const result = await db
-      .select()
-      .from(Expenses)
-      .where(eq(Expenses.budgetId, id))
-      .orderBy(desc(Expenses.id));
-    setExpensesList(result);
-  };
+    getBudgetInfo();
+  }, [getBudgetInfo]);
 
   const deleteBudget = async () => {
-    const deleteExpenseResult = await db
-      .delete(Expenses)
-      .where(eq(Expenses.budgetId, id))
-      .returning();
-
-    if (deleteExpenseResult) {
-      const result = await db
-        .delete(Budgets)
-        .where(eq(Budgets.id, id))
-        .returning();
+    try {
+      await request(`/api/v1/budgets/${id}`, { method: "DELETE" });
+      setIsOpen(false);
+      toast.success("Budget Deleted !!");
+      route("/dashboard/budgets", { replace: true });
+    } catch (err) {
+      setIsOpen(false);
+      toast.error(getApiErrorMessage(err));
     }
-    toast.success("Budget Deleted !!");
-    route("/dashboard/budgets", { replace: true });
   };
 
   const handleDeleteExpense = async (expense) => {
-    const result = await db
-      .delete(Expenses)
-      .where(eq(Expenses.id, expense.id))
-      .returning();
-
-    if (result) {
+    try {
+      await request(`/api/v1/expenses/${expense.id}`, { method: "DELETE" });
       toast.success("Expense Deleted !!");
-      getBudgetInfo();
+      await getBudgetInfo();
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
     }
   };
 
@@ -119,7 +110,7 @@ function ExpensesScreen() {
             refreshData={() => getBudgetInfo()}
           />
           <TrashIcon
-            className="size-6 text-red-600 cursor-pointer"
+            className="size-6 text-content-danger cursor-pointer"
             onClick={() => handleDeleteExpense(expense)}
           />
         </div>
@@ -132,13 +123,16 @@ function ExpensesScreen() {
       <h2 className="text-2xl font-bold flex justify-between items-center">
         My Expenses
         <div className="flex gap-2 items-center">
-          <EditBudget
-            budgetInfo={budgetInfo}
-            refreshData={() => getBudgetInfo()}
-          />
+          {budgetInfo && (
+            <EditBudget
+              budgetInfo={budgetInfo}
+              refreshData={() => getBudgetInfo()}
+            />
+          )}
           <button
             onClick={() => setIsOpen(true)}
-            className="flex gap-2 rounded border border-red-600 bg-red-600 px-5 py-2 text-sm font-medium text-white hover:bg-transparent hover:text-red-600 focus:outline-none focus:ring active:text-red-500"
+            disabled={!budgetInfo}
+            className="flex gap-2 rounded border border-button-destructive bg-button-destructive px-5 py-2 text-sm font-medium text-button-destructive-text hover:bg-transparent hover:text-content-danger focus:outline-none focus:ring-2 focus:ring-focus active:bg-button-destructive-hover disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <TrashIcon className="size-6" /> Delete
           </button>
@@ -147,24 +141,24 @@ function ExpensesScreen() {
             onClose={() => setIsOpen(false)}
             className="relative z-50"
           >
-            <div className="fixed inset-0 flex w-screen items-center justify-center p-4  bg-black bg-opacity-85">
-              <DialogPanel className="max-w-lg space-y-4 border bg-white p-7 rounded-lg">
+            <div className="fixed inset-0 flex w-screen items-center justify-center p-4 bg-surface-overlay">
+              <DialogPanel className="max-w-lg space-y-4 border border-line-primary bg-surface-card p-7 rounded-lg text-content-primary">
                 <DialogTitle className="font-bold">
                   Are you absolutely sure ?
                 </DialogTitle>
-                <Description className="text-gray-500">
+                <Description className="text-content-muted">
                   This action cannot be undone. This will permanently delete
                   your current budget along with expenses.
                 </Description>
                 <div className="flex gap-4 justify-end">
                   <button
-                    className="inline-block text-sm font-medium text-black border border-slate-500 px-4 py-2 rounded"
+                    className="inline-block text-sm font-medium border border-button-secondary-border bg-button-secondary text-button-secondary-text px-4 py-2 rounded hover:bg-button-secondary-hover"
                     onClick={() => setIsOpen(false)}
                   >
                     Cancel
                   </button>
                   <button
-                    className="inline-block text-sm font-medium text-white border border-indigo-600 bg-indigo-600 px-4 py-2 rounded"
+                    className="inline-block text-sm font-medium border border-button-default-border bg-button-default text-button-default-text px-4 py-2 rounded hover:bg-button-default-hover"
                     onClick={() => deleteBudget()}
                   >
                     Continue
@@ -175,25 +169,35 @@ function ExpensesScreen() {
           </Dialog>
         </div>
       </h2>
+
+      {error && (
+        <div className="bg-alert-danger-bg border border-alert-danger-border text-alert-danger-text px-4 py-3 rounded mt-4">
+          {getApiErrorMessage(error)}
+        </div>
+      )}
+
       <div className="grid grid-col-1 md:grid-cols-2 mt-6 gap-5">
         {budgetInfo ? (
           <BudgetItem budget={budgetInfo} />
         ) : (
-          <div className="bg-slate-200 rounded-lg w-full h-[145px] animate-pulse"></div>
+          <div className="bg-surface-skeleton rounded-lg w-full h-[170px] animate-pulse"></div>
         )}
         <AddExpense
           budgetId={id}
-          user={user}
           refreshData={() => getBudgetInfo()}
         />
       </div>
       <div className="mt-4">
-        <DataTable
-          columns={expenseColumns}
-          data={expensesList}
-          rowKey="id"
-          emptyMessage="No expenses found for this budget."
-        />
+        {loading ? (
+          <div className="bg-surface-skeleton rounded-lg w-full h-[120px] animate-pulse"></div>
+        ) : (
+          <DataTable
+            columns={expenseColumns}
+            data={expensesList}
+            rowKey="id"
+            emptyMessage="No expenses found for this budget."
+          />
+        )}
       </div>
     </div>
   );

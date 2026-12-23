@@ -61,10 +61,10 @@ function FormDialog({
   return (
     <Dialog open={isOpen} onClose={onClose} className="relative z-5">
       <div 
-        className="fixed inset-0 flex w-screen items-center justify-center p-4 bg-black bg-opacity-80"
+        className="fixed inset-0 flex w-screen items-center justify-center p-4 bg-surface-overlay"
         onClick={handleOverlayClick}
       >
-        <DialogPanel className="max-w-lg w-full space-y-4 border bg-white p-5 rounded-md dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100">
+        <DialogPanel className="max-w-lg w-full space-y-4 border border-line-primary bg-surface-card text-content-primary p-5 rounded-md">
           <DialogTitle className="font-bold text-lg">{title}</DialogTitle>
           <Description>
             {groupedFields.map((row, rowIndex) => (
@@ -84,18 +84,18 @@ function FormDialog({
                         <div className="relative">
                           <button
                             type="button"
-                            className='h-11 w-11 rounded-md border-2 bg-gray-50 hover:bg-gray-100 dark:bg-slate-700 dark:border-slate-600 dark:hover:bg-slate-600 text-2xl flex items-center justify-center'
+                            className='h-11 w-11 rounded-md border-2 border-line-input bg-surface-control hover:bg-surface-control-hover text-2xl flex items-center justify-center'
                             onClick={() => toggleEmojiPicker(field.id)}
                           >
                             {currentEmoji}
                           </button>
                           {isPickerOpen && (
-                            <div className="absolute z-20 mt-1 bg-white border border-gray-200 dark:bg-slate-800 dark:border-slate-600 rounded-lg shadow-lg p-1">
+                            <div className="absolute z-20 mt-1 bg-surface-card border border-line-primary rounded-lg shadow-lg p-1">
                               <EmojiPicker onEmojiClick={(e) => handleEmojiSelect(field.id, e.emoji)} />
                             </div>
                           )}
                         </div>
-                        {field.error && <p className="text-red-500 dark:text-red-400 text-xs mt-1">{field.error}</p>}
+                        {field.error && <p className="text-content-danger text-xs mt-1">{field.error}</p>}
                       </div>
                     );
                   }
@@ -107,7 +107,7 @@ function FormDialog({
                         <h2 className='text-sm font-medium my-1'>{field.label}</h2>
                         <select
                           name={field.id}
-                          className="border-2 w-full p-2 text-sm rounded-lg px-4 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+                          className="border-2 border-line-input w-full p-2 text-sm rounded-lg px-4 bg-surface-input text-content-primary placeholder:text-content-placeholder"
                           value={field.value ?? ''}
                           onChange={(e) => field.onChange?.(e.target.value)}
                           disabled={field.disabled}
@@ -118,7 +118,7 @@ function FormDialog({
                             </option>
                           ))}
                         </select>
-                        {field.error && <p className="text-red-500 dark:text-red-400 text-xs mt-1">{field.error}</p>}
+                        {field.error && <p className="text-content-danger text-xs mt-1">{field.error}</p>}
                       </div>
                     );
                   }
@@ -133,7 +133,7 @@ function FormDialog({
                           onChange: field.onChange,
                           field,
                         })}
-                        {field.error && <p className="text-red-500 dark:text-red-400 text-xs mt-1">{field.error}</p>}
+                        {field.error && <p className="text-content-danger text-xs mt-1">{field.error}</p>}
                       </div>
                     );
                   }
@@ -146,12 +146,12 @@ function FormDialog({
                         name={field.id}
                         type={field.type || 'text'}
                         placeholder={field.placeholder || ''}
-                        className="border-2 w-full p-2 text-sm rounded-lg px-4 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100"
+                        className="border-2 border-line-input w-full p-2 text-sm rounded-lg px-4 bg-surface-input text-content-primary placeholder:text-content-placeholder"
                         value={field.value ?? ''}
                         onChange={(e) => field.onChange?.(e.target.value)}
                         disabled={field.disabled}
                       />
-                      {field.error && <p className="text-red-500 dark:text-red-400 text-xs mt-1">{field.error}</p>}
+                      {field.error && <p className="text-content-danger text-xs mt-1">{field.error}</p>}
                     </div>
                   );
                 })}
@@ -160,10 +160,10 @@ function FormDialog({
           </Description>
           <CloseButton>
             <div className="flex gap-4 justify-end mt-4">
-              <button className='inline-block rounded border border-slate-500 px-4 py-2 text-sm font-medium text-black hover:bg-slate-50 dark:text-slate-200 dark:border-slate-500 dark:hover:bg-slate-700' onClick={handleCancel}>
+              <button className='inline-block rounded border border-button-secondary-border bg-button-secondary px-4 py-2 text-sm font-medium text-button-secondary-text hover:bg-button-secondary-hover' onClick={handleCancel}>
                 {cancelText}
               </button>
-              <button disabled={submitDisabled} onClick={handleSubmit} className='inline-block rounded border border-indigo-600 bg-indigo-600 px-4 py-2 text-sm font-medium text-white focus:outline-none focus:ring active:text-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed'>
+              <button disabled={submitDisabled} onClick={handleSubmit} className='inline-block rounded border border-button-default-border bg-button-default px-4 py-2 text-sm font-medium text-button-default-text hover:bg-button-default-hover focus:outline-none focus:ring-2 focus:ring-focus active:bg-button-default-hover disabled:opacity-50 disabled:cursor-not-allowed'>
                 {submitText}
               </button>
             </div>

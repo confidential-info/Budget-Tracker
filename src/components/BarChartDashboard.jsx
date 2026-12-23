@@ -9,59 +9,37 @@ import {
 } from "recharts";
 
 const COLORS = [
-  "#4f46e5",
-  "#818cf8",
-  "#10b981",
-  "#f59e0b",
-  "#ef4444",
-  "#06b6d4",
-  "#8b5cf6",
-  "#ec4899",
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
+  "var(--chart-7)",
+  "var(--chart-8)",
 ];
 
-function PieChartDashboard({ budgetList, expenseList }) {
-  const currentMonth = new Date().getMonth();
-  const currentYear = new Date().getFullYear();
-  const monthlySpendingByBudget = {};
-
-  expenseList.forEach((expense) => {
-    if (!expense.createdAt || !expense.budgetId) return;
-    const parts = expense.createdAt.split("/");
-    if (parts.length !== 3) return;
-
-    const [, month, year] = parts;
-    const expenseMonth = parseInt(month, 10) - 1;
-    const expenseYear = parseInt(year, 10);
-
-    if (expenseMonth === currentMonth && expenseYear === currentYear) {
-      if (!monthlySpendingByBudget[expense.budgetId]) {
-        monthlySpendingByBudget[expense.budgetId] = 0;
-      }
-      monthlySpendingByBudget[expense.budgetId] =
-        monthlySpendingByBudget[expense.budgetId] + Number(expense.amount);
-    }
-  });
-
-  const chartData = budgetList
-    .filter((budget) => monthlySpendingByBudget[budget.id] !== undefined)
-    .map((budget) => ({
-      name: budget.name,
-      totalSpent: monthlySpendingByBudget[budget.id],
-      amount: Number(budget.amount),
-    }));
+function PieChartDashboard({ categoryBreakdown = [] }) {
+  const chartData = categoryBreakdown.map((category) => ({
+    name: category.name,
+    totalSpent: category.spent,
+    amount: category.budgetAmount,
+  }));
 
   if (chartData.length === 0) {
     return (
-      <div className="border rounded-lg p-5 bg-white dark:bg-slate-800 dark:border-slate-700">
+      <div className="border border-line-primary rounded-lg p-5 bg-surface-card text-content-primary">
         <h2 className="font-bold text-lg">Activities this month</h2>
-        <p className="text-gray-500 dark:text-slate-400 mt-4">No expenses this month</p>
+        <p className="text-content-muted mt-4">No expenses this month</p>
       </div>
     );
   }
 
   return (
-    <div className="border rounded-lg p-5 bg-white dark:bg-slate-800 dark:border-slate-700 text-slate-600 dark:text-slate-300 [&_.recharts-text]:fill-current">
-      <h2 className="font-bold text-lg text-slate-900 dark:text-slate-100">Activities this month</h2>
+    <div className="border border-line-primary rounded-lg p-5 bg-surface-card text-content-secondary [&_.recharts-text]:fill-current">
+      <h2 className="font-bold text-lg text-content-primary">
+        Activities this month
+      </h2>
       <ResponsiveContainer width="100%" height={300}>
         <PieChart>
           <Pie
@@ -74,10 +52,21 @@ function PieChartDashboard({ budgetList, expenseList }) {
             label={({ name, value }) => `${name}: ₹${value}`}
           >
             {chartData.map((entry, index) => (
-              <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
+              <Cell
+                key={entry.name}
+                fill={COLORS[index % COLORS.length]}
+              />
             ))}
           </Pie>
-          <Tooltip formatter={(value) => `₹${value}`} />
+          <Tooltip
+            formatter={(value) => `₹${value}`}
+            contentStyle={{
+              backgroundColor: "var(--bg-card)",
+              borderColor: "var(--border-primary)",
+              color: "var(--text-primary)",
+            }}
+            labelStyle={{ color: "var(--text-primary)" }}
+          />
           <Legend />
         </PieChart>
       </ResponsiveContainer>

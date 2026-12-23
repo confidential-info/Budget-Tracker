@@ -8,7 +8,7 @@ function DataTable({
     <div className="mt-2 overflow-x-auto">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="bg-slate-200 text-left dark:bg-slate-700">
+          <tr className="bg-surface-muted text-left">
             {columns.map((column) => (
               <th
                 key={column.key}
@@ -24,7 +24,7 @@ function DataTable({
             data.map((row, index) => (
               <tr
                 key={row[rowKey] ?? index}
-                className="bg-slate-50 border-b border-slate-200 dark:bg-slate-800 dark:border-slate-700"
+                className="bg-surface-card border-b border-line-primary"
               >
                 {columns.map((column) => (
                   <td
@@ -39,10 +39,10 @@ function DataTable({
               </tr>
             ))
           ) : (
-            <tr className="bg-slate-50 dark:bg-slate-800">
+            <tr className="bg-surface-card">
               <td
                 colSpan={columns.length}
-                className="p-4 text-center text-gray-500 dark:text-slate-400"
+                className="p-4 text-center text-content-muted"
               >
                 {emptyMessage}
               </td>

@@ -1,18 +1,160 @@
-/* Tailwind CSS Instalation */
+/* Tailwind CSS Installation */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  background-color: #ffffff;
-  color: #0f172a;
+/*
+ * Theme tokens live here so both light and dark themes are controlled
+ * from one place. Components consume these through the semantic
+ * Tailwind colors defined in tailwind.config.js.
+ */
+:root {
+  color-scheme: light;
+
+  /* Page & surfaces */
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-nav: #ffffff;
+  --bg-muted: #e2e8f0;
+  --bg-hover: #f1f5f9;
+  --bg-control: #f9fafb;
+  --bg-control-hover: #f3f4f6;
+  --bg-input: #ffffff;
+  --bg-accent: #dbeafe;
+  --bg-skeleton: #e2e8f0;
+  --bg-overlay: rgba(0, 0, 0, 0.8);
+  --bg-image-backdrop: #111827;
+
+  /* Text */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-placeholder: #9ca3af;
+  --text-accent: #4f46e5;
+  --text-accent-strong: #4338ca;
+  --text-success: #16a34a;
+  --text-danger: #dc2626;
+  --text-inverse: #ffffff;
+
+  /* Borders & focus */
+  --border-primary: #e2e8f0;
+  --border-input: #cbd5e1;
+  --ring-primary: #6366f1;
+
+  /* Buttons */
+  --button-default: #4f46e5;
+  --button-default-hover: #4338ca;
+  --button-default-text: #ffffff;
+  --button-default-border: #4f46e5;
+
+  --button-secondary: #ffffff;
+  --button-secondary-hover: #f8fafc;
+  --button-secondary-text: #0f172a;
+  --button-secondary-border: #94a3b8;
+
+  --button-destructive: #dc2626;
+  --button-destructive-hover: #b91c1c;
+  --button-destructive-text: #ffffff;
+  --button-destructive-border: #dc2626;
+
+  /* Status icons */
+  --icon-success-bg: #16a34a;
+  --icon-danger-bg: #dc2626;
+  --icon-accent-bg: #4f46e5;
+
+  /* Alerts */
+  --alert-danger-bg: #fef2f2;
+  --alert-danger-border: #fecaca;
+  --alert-danger-text: #b91c1c;
+
+  /* Charts */
+  --chart-1: #4f46e5;
+  --chart-2: #818cf8;
+  --chart-3: #10b981;
+  --chart-4: #f59e0b;
+  --chart-5: #ef4444;
+  --chart-6: #06b6d4;
+  --chart-7: #8b5cf6;
+  --chart-8: #ec4899;
 }
 
-html.dark {
+:root.dark {
   color-scheme: dark;
+
+  /* Page & surfaces */
+  --bg-primary: #020617;
+  --bg-secondary: #0f172a;
+  --bg-card: #1e293b;
+  --bg-nav: #0f172a;
+  --bg-muted: #334155;
+  --bg-hover: #1e293b;
+  --bg-control: #334155;
+  --bg-control-hover: #475569;
+  --bg-input: #334155;
+  --bg-accent: #334155;
+  --bg-skeleton: #1e293b;
+  --bg-overlay: rgba(0, 0, 0, 0.85);
+  --bg-image-backdrop: #111827;
+
+  /* Text */
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-placeholder: #94a3b8;
+  --text-accent: #818cf8;
+  --text-accent-strong: #a5b4fc;
+  --text-success: #4ade80;
+  --text-danger: #f87171;
+  --text-inverse: #ffffff;
+
+  /* Borders & focus */
+  --border-primary: #334155;
+  --border-input: #334155;
+  --ring-primary: #818cf8;
+
+  /* Buttons */
+  --button-default: #4f46e5;
+  --button-default-hover: #4338ca;
+  --button-default-text: #ffffff;
+  --button-default-border: #4f46e5;
+
+  --button-secondary: transparent;
+  --button-secondary-hover: #334155;
+  --button-secondary-text: #e2e8f0;
+  --button-secondary-border: #64748b;
+
+  --button-destructive: #dc2626;
+  --button-destructive-hover: #b91c1c;
+  --button-destructive-text: #ffffff;
+  --button-destructive-border: #dc2626;
+
+  /* Status icons */
+  --icon-success-bg: #16a34a;
+  --icon-danger-bg: #dc2626;
+  --icon-accent-bg: #4f46e5;
+
+  /* Alerts */
+  --alert-danger-bg: rgba(69, 10, 10, 0.4);
+  --alert-danger-border: #991b1b;
+  --alert-danger-text: #fca5a5;
+
+  /* Charts */
+  --chart-1: #818cf8;
+  --chart-2: #a5b4fc;
+  --chart-3: #34d399;
+  --chart-4: #fbbf24;
+  --chart-5: #f87171;
+  --chart-6: #22d3ee;
+  --chart-7: #a78bfa;
+  --chart-8: #f472b6;
 }
 
-html.dark body {
-  background-color: #020617;
-  color: #f1f5f9;
+html {
+  background-color: var(--bg-primary);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }

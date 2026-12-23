@@ -1,69 +1,53 @@
-import { Bar, BarChart, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+  Bar,
+  BarChart,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
-const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function MonthlyBarChart({ monthlyTrends = [] }) {
+  const chartData = monthlyTrends.map((point) => ({
+    month: point.label,
+    spent: point.totalExpenses,
+    amount: point.totalBudget,
+  }));
 
-function MonthlyBarChart({ expenseList, budgetList }) {
-  const monthlyData = {};
-  
-  // Group expenses by month
-  expenseList.forEach(expense => {
-    if (!expense.createdAt) return;
-    
-    const parts = expense.createdAt.split('/');
-    if (parts.length !== 3) return;
-    
-    const [_day, month, year] = parts;
-    const monthIndex = parseInt(month, 10) - 1;
-    const monthKey = `${year}-${month.padStart(2, '0')}`;
-    const displayMonth = `${monthNames[monthIndex]} ${year}`;
-    
-    if (!monthlyData[monthKey]) {
-      monthlyData[monthKey] = {
-        month: displayMonth,
-        spent: 0,
-        amount: 0
-      };
-    }
-    monthlyData[monthKey].spent += Number(expense.amount);
-  });
-  
-  // Calculate total budget amount
-  const totalBudget = budgetList.reduce((sum, budget) => sum + Number(budget.amount), 0);
-  
-  // Add budget amount to each month
-  Object.keys(monthlyData).forEach(month => {
-    monthlyData[month].amount = totalBudget;
-  });
-  
-  // Convert to array and sort by month key (YYYY-MM)
-  const chartData = Object.entries(monthlyData)
-    .map(([key, value]) => ({ ...value, sortKey: key }))
-    .sort((a, b) => a.sortKey.localeCompare(b.sortKey));
-  
   if (chartData.length === 0) {
     return (
-      <div className="border rounded-lg p-5 bg-white dark:bg-slate-800 dark:border-slate-700">
+      <div className="border border-line-primary rounded-lg p-5 bg-surface-card text-content-primary">
         <h2 className="font-bold text-lg">Monthly Overview</h2>
-        <p className="text-gray-500 dark:text-slate-400 mt-4">No expense data available</p>
+        <p className="text-content-muted mt-4">No expense data available</p>
       </div>
     );
   }
-  
+
   return (
-    <div className='border rounded-lg p-5 bg-white dark:bg-slate-800 dark:border-slate-700 text-slate-600 dark:text-slate-300 [&_.recharts-text]:fill-current'>
-      <h2 className='font-bold text-lg text-slate-900 dark:text-slate-100'>Monthly Overview</h2>
-      <ResponsiveContainer width={'100%'} height={300}>
-        <BarChart data={chartData} margin={{top:7}} >
-          <XAxis dataKey='month' tick={{ fill: "currentColor" }}/>
-          <YAxis tick={{ fill: "currentColor" }}/>
-          <Tooltip />
+    <div className="border border-line-primary rounded-lg p-5 bg-surface-card text-content-secondary [&_.recharts-text]:fill-current">
+      <h2 className="font-bold text-lg text-content-primary">
+        Monthly Overview
+      </h2>
+      <ResponsiveContainer width="100%" height={300}>
+        <BarChart data={chartData} margin={{ top: 7 }}>
+          <XAxis dataKey="month" tick={{ fill: "currentColor" }} />
+          <YAxis tick={{ fill: "currentColor" }} />
+          <Tooltip
+            contentStyle={{
+              backgroundColor: "var(--bg-card)",
+              borderColor: "var(--border-primary)",
+              color: "var(--text-primary)",
+            }}
+            labelStyle={{ color: "var(--text-primary)" }}
+          />
           <Legend />
-          <Bar dataKey='spent' fill='rgb(79, 70, 229)' name="Monthly Spent"/>
-          <Bar dataKey="amount" fill='rgb(129, 140, 248)' name="Monthly Amount"/>
+          <Bar dataKey="spent" fill="var(--chart-1)" name="Monthly Spent" />
+          <Bar dataKey="amount" fill="var(--chart-2)" name="Monthly Amount" />
         </BarChart>
       </ResponsiveContainer>
     </div>
-  )
+  );
 }
 
 export default MonthlyBarChart;

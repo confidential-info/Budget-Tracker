@@ -1,17 +1,16 @@
 import { useState } from "react";
-import { useUser } from "@clerk/clerk-react";
 import { useBudgets } from "../hooks/useBudgets";
+import { useApi } from "../hooks/useApi";
 import BudgetList from "../components/budget/BudgetList";
-import { PlusIcon } from "@heroicons/react/24/outline";
-import { db } from "../utils/dbConfig";
-import { Budgets } from "../utils/schema";
+import { PlusIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { toast } from "react-toastify";
 import FormDialog from "../components/ui/FormDialog";
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import { getApiErrorMessage } from "../utils/api";
 
 export default function BudgetsPage() {
-  const { user } = useUser();
+  const request = useApi();
   const [isOpen, setIsOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const currentDate = new Date();
 
@@ -54,24 +53,43 @@ export default function BudgetsPage() {
     });
   };
 
-  //Inserting the values in SQL Database
   const handleCreateBudget = async () => {
-    const result = await db
-      .insert(Budgets)
-      .values({
-        name: data.name,
-        amount: data.amount,
-        createdBy: user?.primaryEmailAddress?.emailAddress,
-        icon: data.icon,
-        month: data.month,
-        year: data.year,
-      })
-      .returning({ insertedId: Budgets.id });
-    if (result) {
-      refetch();
-      toast.success("Budget Created Successfully");
+    if (isSubmitting) return;
+
+    const name = data.name.trim();
+    const amount = Number(data.amount);
+
+    if (!name) {
+      toast.info("Please enter a budget name");
+      return;
+    }
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast.info("Please enter a valid budget amount");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      await request("/api/v1/budgets", {
+        method: "POST",
+        body: {
+          name,
+          amount,
+          icon: data.icon,
+          month: data.month,
+          year: data.year,
+        },
+      });
+
       setIsOpen(false);
       resetData();
+      toast.success("Budget Created Successfully");
+      await refetch();
+    } catch (err) {
+      toast.error(getApiErrorMessage(err));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -97,7 +115,7 @@ export default function BudgetsPage() {
       type: "text",
       placeholder: "Eg. Grocery",
       value: data.name,
-      onChange: (value) => setData((prev) => ({ ...prev, name: value.trim() })),
+      onChange: (value) => setData((prev) => ({ ...prev, name: value })),
       colSpan: "half",
     },
     {
@@ -106,8 +124,7 @@ export default function BudgetsPage() {
       type: "number",
       placeholder: "Eg. 4000",
       value: data.amount,
-      onChange: (value) =>
-        setData((prev) => ({ ...prev, amount: Number(value) })),
+      onChange: (value) => setData((prev) => ({ ...prev, amount: value })),
       colSpan: "half",
     },
     {
@@ -137,7 +154,7 @@ export default function BudgetsPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
         <div>
           <h2 className="font-bold text-3xl">Budget List</h2>
-          <p className="text-gray-500 dark:text-slate-400">
+          <p className="text-content-muted">
             Showing budgets for{" "}
             {monthOptions.find((m) => m.value === selectedMonth)?.label}{" "}
             {selectedYear}
@@ -149,7 +166,7 @@ export default function BudgetsPage() {
               resetData();
               setIsOpen(true);
             }}
-            className="flex gap-2 justify-center items-center bg-indigo-600 px-4 py-2 rounded-md text-white"
+            className="flex gap-2 justify-center items-center bg-button-default hover:bg-button-default-hover px-4 py-2 rounded-md text-button-default-text"
           >
             <PlusIcon className="size-4" /> Create Budget
           </button>
@@ -159,20 +176,20 @@ export default function BudgetsPage() {
       {/* Search Field */}
       <div className="flex flex-wrap gap-2 sm:gap-3 mt-4 mb-6 items-center w-full">
         <div className="relative flex-1 basis-full sm:basis-auto min-w-0 sm:min-w-[200px]">
-          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-400 size-5" />
+          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-content-muted size-5" />
           <input
             type="text"
-            placeholder="Search by budget name or amount..."
+            placeholder="Search by budget name..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm bg-white text-gray-900 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 dark:placeholder-slate-400"
+            className="w-full pl-10 pr-4 py-2 border border-line-input rounded-lg focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent text-sm bg-surface-input text-content-primary placeholder:text-content-placeholder"
           />
         </div>
         <select
           value={selectedMonth}
           onChange={handleMonthChange}
           aria-label="Select month"
-          className="flex-1 sm:flex-none sm:w-36 md:w-40 p-2 px-3 border border-gray-300 rounded-lg text-sm bg-white text-gray-900 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          className="flex-1 sm:flex-none sm:w-36 md:w-40 p-2 px-3 border border-line-input rounded-lg text-sm bg-surface-input text-content-primary focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
         >
           {monthOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -184,7 +201,7 @@ export default function BudgetsPage() {
           value={selectedYear}
           onChange={handleYearChange}
           aria-label="Select year"
-          className="flex-1 sm:flex-none sm:w-28 md:w-32 p-2 px-3 border border-gray-300 rounded-lg text-sm bg-white text-gray-900 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+          className="flex-1 sm:flex-none sm:w-28 md:w-32 p-2 px-3 border border-line-input rounded-lg text-sm bg-surface-input text-content-primary focus:outline-none focus:ring-2 focus:ring-focus focus:border-transparent"
         >
           {yearOptions.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -195,7 +212,7 @@ export default function BudgetsPage() {
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/40 dark:border-red-800 dark:text-red-300 px-4 py-3 rounded mb-4">
+        <div className="bg-alert-danger-bg border border-alert-danger-border text-alert-danger-text px-4 py-3 rounded mb-4">
           Error loading budgets: {error.message}
         </div>
       )}
@@ -205,7 +222,7 @@ export default function BudgetsPage() {
           {[1, 2, 3, 4].map((item, index) => (
             <div
               key={index}
-              className="w-full bg-slate-200 dark:bg-slate-800 rounded-lg h-[145px] animate-pulse"
+              className="w-full bg-surface-skeleton rounded-lg h-[145px] animate-pulse"
             ></div>
           ))}
         </div>
@@ -231,9 +248,9 @@ export default function BudgetsPage() {
         }}
         title="Create New Budget"
         fields={fields}
-        submitText="Create Budget"
+        submitText={isSubmitting ? "Creating..." : "Create Budget"}
         onSubmit={handleCreateBudget}
-        submitDisabled={!data.name || !data.amount}
+        submitDisabled={!data.name.trim() || !data.amount || isSubmitting}
       />
     </div>
   );

@@ -1,0 +1,247 @@
+{
+  "id": "e3681948-ea6d-4728-875f-dd04dc6d6c44",
+  "prevId": "46f595fc-ffcb-46ca-bd0e-afc0b1a3051d",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.budgets": {
+      "name": "budgets",
+      "schema": "",
+      "columns": {
+        "ID": {
+          "name": "ID",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "NAME": {
+          "name": "NAME",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "AMOUNT": {
+          "name": "AMOUNT",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ICON": {
+          "name": "ICON",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "User_Id": {
+          "name": "User_Id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "CREATED_BY": {
+          "name": "CREATED_BY",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "MONTH": {
+          "name": "MONTH",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "YEAR": {
+          "name": "YEAR",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "budgets_user_id_idx": {
+          "name": "budgets_user_id_idx",
+          "columns": [
+            {
+              "expression": "User_Id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "budgets_User_Id_users_ID_fk": {
+          "name": "budgets_User_Id_users_ID_fk",
+          "tableFrom": "budgets",
+          "tableTo": "users",
+          "columnsFrom": [
+            "User_Id"
+          ],
+          "columnsTo": [
+            "ID"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.expenses": {
+      "name": "expenses",
+      "schema": "",
+      "columns": {
+        "ID": {
+          "name": "ID",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "NAME": {
+          "name": "NAME",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "AMOUNT": {
+          "name": "AMOUNT",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "BUDGET_ID": {
+          "name": "BUDGET_ID",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "CREATED_AT": {
+          "name": "CREATED_AT",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "expenses_budget_id_idx": {
+          "name": "expenses_budget_id_idx",
+          "columns": [
+            {
+              "expression": "BUDGET_ID",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "expenses_BUDGET_ID_budgets_ID_fk": {
+          "name": "expenses_BUDGET_ID_budgets_ID_fk",
+          "tableFrom": "expenses",
+          "tableTo": "budgets",
+          "columnsFrom": [
+            "BUDGET_ID"
+          ],
+          "columnsTo": [
+            "ID"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {}
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "ID": {
+          "name": "ID",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "Clerk-User_Id": {
+          "name": "Clerk-User_Id",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Email": {
+          "name": "Email",
+          "type": "varchar(320)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "Full_Name": {
+          "name": "Full_Name",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "Created_At": {
+          "name": "Created_At",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "Updated_At": {
+          "name": "Updated_At",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "user_email_idx": {
+          "name": "user_email_idx",
+          "columns": [
+            {
+              "expression": "Email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "users_Clerk-User_Id_unique": {
+          "name": "users_Clerk-User_Id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "Clerk-User_Id"
+          ]
+        }
+      }
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
