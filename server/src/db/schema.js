@@ -1,7 +1,9 @@
 //PostgreSQL Query Import
 import {
+  boolean,
   index,
   integer,
+  jsonb,
   numeric,
   pgTable,
   serial,
@@ -16,6 +18,7 @@ export const Users = pgTable(
     clerkUserId: varchar("Clerk-User_Id", { length: 255 }).notNull().unique(),
     email: varchar("Email", { length: 320 }).notNull(),
     fullName: varchar("Full_Name", { length: 255 }),
+    metadata: jsonb("Metadata").default({}).notNull(),
     createdAt: timestamp("Created_At", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -60,5 +63,34 @@ export const Expenses = pgTable(
   },
   (table) => ({
     budgetIdIdx: index("expenses_budget_id_idx").on(table.budgetId),
+  }),
+);
+
+export const Notifications = pgTable(
+  "notifications",
+  {
+    id: serial("ID").primaryKey(),
+    userId: integer("User_Id")
+      .notNull()
+      .references(() => Users.id, { onDelete: "cascade" }),
+    title: varchar("Title", { length: 150 }).notNull(),
+    message: varchar("Message", { length: 500 }).notNull(),
+    type: varchar("Type", { length: 50 }).notNull().default("General"),
+    metadata: jsonb("Metadata").default({}).notNull(),
+    isRead: boolean("Is_Read").default(false).notNull(),
+    readAt: timestamp("Read_At", { withTimezone: true }),
+    createdAt: timestamp("Created_At", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => ({
+    userReadIdx: index("notifications_user_read_idx").on(
+      table.userId,
+      table.isRead,
+    ),
+    userCreatedAtIdx: index("notification_user_created_at_idx").on(
+      table.userId,
+      table.createdAt,
+    ),
   }),
 );

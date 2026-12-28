@@ -7,6 +7,7 @@ import { Input } from "@headlessui/react";
 //API Import
 import { useApi } from "../hooks/useApi";
 import { getApiErrorMessage } from "../utils/api";
+import { notifyNotificationsUpdated } from "../utils/notifications";
 
 //Pop-Up Import
 import { toast } from "react-toastify";
@@ -67,6 +68,7 @@ function AddExpense({ budgetId, refreshData }) {
       });
 
       resetData();
+      notifyNotificationsUpdated();
       toast.success("New Expense Created !!");
       await refreshData?.();
     } catch (err) {

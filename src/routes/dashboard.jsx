@@ -1,12 +1,14 @@
 //React Import
 import React, { useCallback, useEffect, useState } from "react";
 
+//React Router Import
+import { useNavigate } from "react-router-dom";
+
 //Authorization Import i.e. Clerk
 import { useUser } from "@clerk/clerk-react";
 
 //Component Import
 import CardInfo from "../components/CardInfo";
-import BudgetItem from "../components/budget/BudgetItem";
 import PieChartDashboard from "../components/BarChartDashboard";
 import MonthlyBarChart from "../components/MonthlyBarChart";
 
@@ -18,6 +20,7 @@ function DashboardPage() {
   //Used for Fetching User Details from Clerk
   const { user } = useUser();
   const request = useApi();
+  const navigate = useNavigate();
   const userId = user?.id;
 
   const currentDate = new Date();
@@ -25,7 +28,6 @@ function DashboardPage() {
   const currentYear = currentDate.getFullYear();
 
   const [dashboard, setDashboard] = useState(null);
-  const [budgets, setBudgets] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -36,23 +38,25 @@ function DashboardPage() {
     setError(null);
 
     try {
-      const [dashboardData, budgetList] = await Promise.all([
+      const [dashboardData] = await Promise.all([
         request(
           `/api/v1/dashboard?month=${currentMonth}&year=${currentYear}`,
         ),
-        request(
-          `/api/v1/budgets?month=${currentMonth}&year=${currentYear}&limit=3`,
-        ),
       ]);
 
+      // Preserve onboarding: users with no budgets at all go to the budget page.
+      if (dashboardData?.hasAnyBudget === false) {
+        navigate("/dashboard/budgets", { replace: true });
+        return;
+      }
+
       setDashboard(dashboardData);
-      setBudgets(budgetList ?? []);
     } catch (err) {
       setError(err);
     } finally {
       setLoading(false);
     }
-  }, [request, userId, currentMonth, currentYear]);
+  }, [request, userId, currentMonth, currentYear, navigate]);
 
   useEffect(() => {
     fetchDashboard();
@@ -81,20 +85,6 @@ function DashboardPage() {
         <MonthlyBarChart
           monthlyTrends={dashboard?.monthlyTrends ?? []}
         />
-      </div>
-
-      <div className="mt-6">
-        <h2 className="font-bold text-lg">Latest Budget</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
-          {budgets.slice(0, 3).map((budget) => (
-            <BudgetItem budget={budget} key={budget.id} />
-          ))}
-        </div>
-        {!loading && budgets.length === 0 && (
-          <p className="text-content-muted mt-3">
-            No budgets for this month yet.
-          </p>
-        )}
       </div>
     </div>
   );

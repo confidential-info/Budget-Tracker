@@ -4,6 +4,7 @@ import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import FormDialog from "./ui/FormDialog";
 import { useApi } from "../hooks/useApi";
 import { getApiErrorMessage } from "../utils/api";
+import { notifyNotificationsUpdated } from "../utils/notifications";
 
 export default function EditExpense({ expenseInfo, refreshData }) {
   const request = useApi();
@@ -47,6 +48,7 @@ export default function EditExpense({ expenseInfo, refreshData }) {
         body: { name, amount: amountValue },
       });
 
+      notifyNotificationsUpdated();
       toast.success("Expense updated successfully");
       setIsOpen(false);
       await refreshData?.();

@@ -125,12 +125,21 @@ export async function getDashboard(
       sql`EXTRACT(MONTH FROM ${expenseDate})`,
     );
 
+  // 4. Whether the user has any budget, used for first-time onboarding.
+  const anyBudgetQuery = db
+    .select({ id: Budgets.id })
+    .from(Budgets)
+    .where(eq(Budgets.userId, dbUser.id))
+    .limit(1);
+
   // Single Neon HTTP batch = one round trip, executed in one transaction.
-  const [categoryRows, budgetTrendRows, expenseTrendRows] = await db.batch([
-    categoryQuery,
-    budgetTrendQuery,
-    expenseTrendQuery,
-  ]);
+  const [categoryRows, budgetTrendRows, expenseTrendRows, anyBudgetRows] =
+    await db.batch([
+      categoryQuery,
+      budgetTrendQuery,
+      expenseTrendQuery,
+      anyBudgetQuery,
+    ]);
 
   const budgetByMonth = new Map(
     budgetTrendRows.map((row) => [monthKey(row.year, row.month), row]),
@@ -205,5 +214,6 @@ export async function getDashboard(
     summary,
     categoryBreakdown,
     monthlyTrends,
+    hasAnyBudget: anyBudgetRows.length > 0,
   };
 }

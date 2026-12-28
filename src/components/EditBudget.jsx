@@ -7,6 +7,7 @@ import { PencilSquareIcon } from "@heroicons/react/24/outline";
 //API Import
 import { useApi } from "../hooks/useApi";
 import { getApiErrorMessage } from "../utils/api";
+import { notifyNotificationsUpdated } from "../utils/notifications";
 
 //Pop-Up Import
 import { toast } from "react-toastify";
@@ -60,6 +61,7 @@ function EditBudget({ budgetInfo, refreshData }) {
         },
       });
 
+      notifyNotificationsUpdated();
       setIsOpen(false);
       toast.success("Budget Updated !!");
       await refreshData?.();

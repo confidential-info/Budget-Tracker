@@ -182,10 +182,7 @@ function ExpensesScreen() {
         ) : (
           <div className="bg-surface-skeleton rounded-lg w-full h-[170px] animate-pulse"></div>
         )}
-        <AddExpense
-          budgetId={id}
-          refreshData={() => getBudgetInfo()}
-        />
+        <AddExpense budgetId={id} refreshData={() => getBudgetInfo()} />
       </div>
       <div className="mt-4">
         {loading ? (

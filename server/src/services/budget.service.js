@@ -2,6 +2,7 @@ import { Budgets, Expenses } from "../db/schema.js";
 import { and, desc, eq, ilike, sql } from "drizzle-orm";
 import { ApiError } from "../utils/ApiError.js";
 import { db } from "../db/index.js";
+import { createBudgetLimitNotification } from "./notification.service.js";
 
 const budgetColumns = {
   id: Budgets.id,
@@ -86,6 +87,9 @@ export async function createBudget(dbUser, data) {
 }
 
 export async function updateBudget(dbUser, id, data) {
+  const previous =
+    data.amount !== undefined ? await getBudgetById(dbUser, id) : null;
+
   const changes = {};
 
   if (data.name !== undefined) changes.name = data.name;
@@ -104,7 +108,20 @@ export async function updateBudget(dbUser, id, data) {
     throw new ApiError(404, "Budget not found");
   }
 
-  return toBudget(row);
+  const budget = toBudget(row);
+
+  if (
+    previous &&
+    previous.amount >= previous.totalSpent &&
+    budget.amount < previous.totalSpent
+  ) {
+    await createBudgetLimitNotification(dbUser, {
+      budget,
+      spent: previous.totalSpent,
+    });
+  }
+
+  return budget;
 }
 
 export async function deleteBudget(dbUser, id) {

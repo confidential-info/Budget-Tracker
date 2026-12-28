@@ -1,16 +1,8 @@
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  ilike,
-  inArray,
-  sql,
-} from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, sql } from "drizzle-orm";
 import { db } from "../db/index.js";
 import { Budgets, Expenses } from "../db/schema.js";
 import { ApiError } from "../utils/ApiError.js";
+import { createBudgetLimitNotification } from "./notification.service.js";
 
 const expenseColumns = {
   id: Expenses.id,
@@ -49,16 +41,44 @@ function ownedBudgetIds(dbUser) {
     .where(eq(Budgets.userId, dbUser.id));
 }
 
-async function assertOwnedBudget(dbUser, budgetId) {
-  const [budget] = await db
-    .select({ id: Budgets.id })
+async function getBudgetSpending(dbUser, budgetId) {
+  const [row] = await db
+    .select({
+      id: Budgets.id,
+      name: Budgets.name,
+      amount: Budgets.amount,
+      totalSpent: sql`COALESCE(sum(${Expenses.amount}), 0)`.mapWith(Number),
+    })
     .from(Budgets)
+    .leftJoin(Expenses, eq(Expenses.budgetId, Budgets.id))
     .where(and(eq(Budgets.id, budgetId), eq(Budgets.userId, dbUser.id)))
+    .groupBy(Budgets.id)
     .limit(1);
 
-  if (!budget) {
-    throw new ApiError(404, "Budget not found");
-  }
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    name: row.name,
+    amount: Number(row.amount),
+    totalSpent: Number(row.totalSpent),
+  };
+}
+
+async function notifyBudgetOverLimit(
+  dbUser,
+  { budget, spentBefore, spentAfter, expenseId },
+) {
+  const crossedLimit =
+    spentBefore <= budget.amount && spentAfter > budget.amount;
+
+  if (!crossedLimit) return;
+
+  await createBudgetLimitNotification(dbUser, {
+    budget,
+    spent: spentAfter,
+    expenseId,
+  });
 }
 
 // ---------- LIST (pagination + search + date range + budget filter + sort) ----------
@@ -158,7 +178,10 @@ export async function getExpenseById(dbUser, id) {
 // ---------- CREATE ----------
 export async function createExpense(dbUser, data) {
   // The FK only proves the budget exists; this proves the user owns it.
-  await assertOwnedBudget(dbUser, data.budgetId);
+  const budget = await getBudgetSpending(dbUser, data.budgetId);
+  if (!budget) {
+    throw new ApiError(404, "Budget not found");
+  }
 
   const [row] = await db
     .insert(Expenses)
@@ -170,11 +193,22 @@ export async function createExpense(dbUser, data) {
     })
     .returning(expenseColumns);
 
-  return toExpense(row);
+  const expense = toExpense(row);
+  const spentAfter = Math.round((budget.totalSpent + data.amount) * 100) / 100;
+  await notifyBudgetOverLimit(dbUser, {
+    budget,
+    spentBefore: budget.totalSpent,
+    spentAfter,
+    expenseId: expense.id,
+  });
+
+  return expense;
 }
 
 // ---------- UPDATE ----------
 export async function updateExpense(dbUser, id, data) {
+  const existing = await getExpenseById(dbUser, id);
+
   const changes = {};
 
   if (data.name !== undefined) changes.name = data.name;
@@ -196,7 +230,27 @@ export async function updateExpense(dbUser, id, data) {
     throw new ApiError(404, "Expense not found");
   }
 
-  return toExpense(row);
+  const expense = toExpense(row);
+
+  if (data.amount !== undefined) {
+    const budget = await getBudgetSpending(dbUser, existing.budgetId);
+
+    if (budget) {
+      const spentAfter = budget.totalSpent;
+      const spentBefore =
+        Math.round((spentAfter - expense.amount + existing.amount) * 100) /
+        100;
+
+      await notifyBudgetOverLimit(dbUser, {
+        budget,
+        spentBefore,
+        spentAfter,
+        expenseId: expense.id,
+      });
+    }
+  }
+
+  return expense;
 }
 
 // ---------- DELETE ----------

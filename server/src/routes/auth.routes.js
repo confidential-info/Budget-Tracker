@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireAuth } from "../middleware/auth.js";
 import { sendSuccess } from "../utils/response.js";
 import { loadDbUser } from "../middleware/loadDbUser.js";
+import { serializeProfile } from "../services/users.service.js";
 
 const router = Router();
 
@@ -18,10 +19,8 @@ router.post("/sync", requireAuth, loadDbUser, (req, res) => {
   return sendSuccess(res, {
     message: "User synced successfully",
     data: {
-      id: req.dbUser.id,
+      ...serializeProfile(req.dbUser),
       clerkUserId: req.dbUser.clerkUserId,
-      email: req.dbUser.email,
-      fullName: req.dbUser.fullName,
     },
   });
 });
