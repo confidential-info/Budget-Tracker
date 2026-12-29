@@ -105,7 +105,7 @@ function DashboardHeader() {
   const request = useApi();
   const { user } = useUser();
   const userId = user?.id;
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark, isTransitioning, toggleTheme } = useTheme();
 
   const trimmedSearchQuery = searchQuery.trim();
   const hasSearchQuery = trimmedSearchQuery.length > 0;
@@ -364,6 +364,15 @@ function DashboardHeader() {
     setSearchReloadKey((key) => key + 1);
   };
 
+  const handleToggleTheme = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    toggleTheme({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+  };
+
   return (
     <div className="px-5 py-3 shadow-sm border-b border-line-primary bg-surface-nav flex justify-between items-center gap-4">
       <div className="relative flex-1 max-w-xl" ref={searchRef}>
@@ -615,8 +624,9 @@ function DashboardHeader() {
         </div>
 
         <button
-          onClick={toggleTheme}
+          onClick={handleToggleTheme}
           aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          aria-busy={isTransitioning}
           title={isDark ? "Switch to light mode" : "Switch to dark mode"}
           className="p-2 rounded-lg border border-line-input text-content-secondary hover:bg-surface-hover"
         >

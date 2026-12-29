@@ -5,6 +5,25 @@
     <link rel="icon" href="%PUBLIC_URL%/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem("theme");
+          if (savedTheme !== "light" && savedTheme !== "dark") {
+            savedTheme = window.matchMedia("(prefers-color-scheme: dark)")
+              .matches
+              ? "dark"
+              : "light";
+          }
+          document.documentElement.classList.toggle(
+            "dark",
+            savedTheme === "dark"
+          );
+        } catch (error) {
+          // The React theme provider applies the saved theme on startup.
+        }
+      })();
+    </script>
     <meta
       name="description"
       content="Web site created using create-react-app"
