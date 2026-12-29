@@ -1,5 +1,6 @@
 //Authorization Import i.e. Clerk
 import { SignIn } from "@clerk/clerk-react";
+import { Link } from "react-router-dom";
 
 export default function SignInPage() {
   return (
@@ -12,7 +13,7 @@ export default function SignInPage() {
             className="absolute inset-0 h-full w-full object-cover opacity-80"
           />
           <div className="hidden lg:relative lg:block lg:p-12">
-            <a className="block text-content-inverse" href="#">
+            <Link className="block text-content-inverse" to="/">
               <span className="sr-only">Home</span>
               <svg
                 className="h-8 sm:h-10"
@@ -25,7 +26,7 @@ export default function SignInPage() {
                   fill="currentColor"
                 />
               </svg>
-            </a>
+            </Link>
             <h2 className="mt-6 text-2xl font-bold text-content-inverse sm:text-3xl md:text-4xl">
               Welcome to Budget Tracker
             </h2>
@@ -39,9 +40,9 @@ export default function SignInPage() {
         <main className="flex items-center justify-center px-8 py-8 sm:px-12 lg:col-span-7 lg:px-16 lg:py-12 xl:col-span-6">
           <div className="max-w-xl lg:max-w-3xl">
             <div className="relative -mt-16 block lg:hidden">
-              <a
+              <Link
                 className="inline-flex size-16 items-center justify-center rounded-full bg-surface-card text-content-accent sm:size-20"
-                href="#"
+                to="/"
               >
                 <span className="sr-only">Home</span>
                 <svg
@@ -55,7 +56,7 @@ export default function SignInPage() {
                     fill="currentColor"
                   />
                 </svg>
-              </a>
+              </Link>
             </div>
             <SignIn
               path="/sign-in"

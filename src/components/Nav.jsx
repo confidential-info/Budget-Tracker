@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { UserButton, useUser } from "@clerk/clerk-react";
 
 function Nav() {
-  const { user, isSignedIn } = useUser();
+  const { isSignedIn } = useUser();
   return (
     <header>
       <div className="p-5 flex justify-between border shadow-sm border-line-primary bg-surface-nav">
