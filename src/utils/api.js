@@ -1,7 +1,3 @@
-const API_BASE_URL = (
-  process.env.REACT_APP_API_URL || "http://localhost:5000"
-).replace(/\/$/, "");
-
 export class ApiError extends Error {
   constructor(message, status = 0, errors = []) {
     super(message);
@@ -29,7 +25,7 @@ export async function apiRequest(path, { method = "GET", body, token } = {}) {
   let response;
 
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
+    response = await fetch(path, {
       method,
       headers,
       body: body !== undefined ? JSON.stringify(body) : undefined,
